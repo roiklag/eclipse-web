@@ -1,0 +1,276 @@
+﻿<!doctype html>
+<html lang="es" data-week="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECLIPSE · Evento hardcore de Minecraft Java</title>
+  <meta name="description" content="ECLIPSE es un evento temporal de Minecraft Java hardcore de 35 días. Una sola vida, un mundo que cambia cada semana y un desafío final. Inscríbete.">
+  <meta name="theme-color" content="#0B0D12">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ECLIPSE · Evento hardcore de Minecraft Java">
+  <meta property="og:description" content="Una sola vida. 35 días. Un mundo que cambia cada semana.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Logo reutilizable: disco oscuro con halo. El color del halo es currentColor. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="halo-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+    <symbol id="logo" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="17.5" fill="currentColor" opacity=".55" filter="url(#halo-blur)"/>
+      <circle cx="24" cy="24" r="15.6" fill="#05060a" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<a class="skip" href="#evento">Saltar al contenido</a>
+
+<header class="site-header" id="top">
+  <a class="brand" href="#inicio" aria-label="ECLIPSE, ir al inicio">
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <span>ECLIPSE</span>
+  </a>
+  <nav class="site-nav" aria-label="Principal">
+    <a href="#evento">El evento</a>
+    <a href="#estado">Estado</a>
+    <a href="#semanas">Semanas</a>
+    <a href="#inscripcion">Inscripción</a>
+  </nav>
+  <a class="btn btn-small" href="#inscripcion">Inscribirme</a>
+</header>
+
+<main>
+
+  <!-- PORTADA -->
+  <section class="hero" id="inicio">
+    <div class="hero-stage">
+      <div class="eclipse" aria-hidden="true">
+        <div class="corona"></div>
+        <div class="sun"></div>
+        <div class="moon"></div>
+        <div class="glint"></div>
+      </div>
+      <h1 class="wordmark">ECLIPSE</h1>
+    </div>
+
+    <div class="hero-foot">
+      <p class="lead">Evento hardcore de Minecraft Java. Una sola vida, 35 días y un mundo que cambia cada semana.</p>
+      <p class="hero-status" id="hero-status" aria-live="polite">Cargando estado del evento…</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#inscripcion">Inscribirme</a>
+        <a class="btn btn-ghost" href="#semanas">Ver las cinco semanas</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- EL EVENTO -->
+  <section class="section" id="evento">
+    <div class="split">
+      <div class="split-lead">
+        <h2>Un fenómeno que cambia el mundo.</h2>
+        <p class="section-sub">Empiezas en un Minecraft casi vanilla. Cada semana el eclipse cambia y el mundo se vuelve más extraño y más peligroso.</p>
+      </div>
+      <ul class="facts">
+        <li>
+          <h3>Una sola vida</h3>
+          <p>Si mueres, quedas eliminado del evento. Sin respawn y sin modo espectador, salvo que las reglas finales digan otra cosa.</p>
+        </li>
+        <li>
+          <h3>Se juega en equipo</h3>
+          <p>Puedes formar alianzas, compartir base y recursos. Cada jugador conserva su propia vida.</p>
+        </li>
+        <li>
+          <h3>El enemigo es el mundo</h3>
+          <p>El PvP casi no importa. El peso del evento está en sobrevivir a lo que va apareciendo.</p>
+        </li>
+        <li>
+          <h3>Un jefe para todos</h3>
+          <p>Cada semana hay una bossfight colectiva con ataques que afectan al grupo y habilidades dirigidas a jugadores concretos.</p>
+        </li>
+        <li>
+          <h3>Un desafío final</h3>
+          <p>El evento termina con una prueba definitiva. Sobrevivir hasta ahí es la mitad del reto.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ESTADO -->
+  <section class="section" id="estado">
+    <div class="section-head">
+      <h2>Estado del evento</h2>
+      <p class="section-sub">Los datos se actualizan solos mientras tengas la página abierta.</p>
+    </div>
+
+    <div class="readouts">
+      <article class="readout" id="readout-day" aria-labelledby="ro-day-title">
+        <h3 id="ro-day-title">Día</h3>
+        <p class="big"><span id="day-num" data-value="0">—</span><small id="day-of">de 35</small></p>
+        <div class="ticks" id="ticks" role="img" aria-label="Progreso de los 35 días"></div>
+        <p class="caption" id="day-caption"></p>
+      </article>
+
+      <article class="readout" id="readout-alive" aria-labelledby="ro-alive-title">
+        <h3 id="ro-alive-title">Jugadores vivos</h3>
+        <p class="big"><span id="alive-num">—</span><small id="alive-of"></small></p>
+        <div class="dots" id="dots" role="img" aria-label="Jugadores vivos"></div>
+        <p class="caption" id="alive-caption"></p>
+      </article>
+
+      <article class="readout" id="readout-apps" aria-labelledby="ro-apps-title">
+        <h3 id="ro-apps-title">Solicitudes enviadas</h3>
+        <p class="big"><span id="apps-num">—</span></p>
+        <p class="caption" id="apps-caption">Entre todos los jugadores.</p>
+      </article>
+    </div>
+    <p class="demo-note" id="demo-note" hidden>Modo demostración: estos datos son de ejemplo.</p>
+  </section>
+
+  <!-- SEMANAS -->
+  <section class="section" id="semanas">
+    <div class="section-head">
+      <h2>Cinco semanas, cinco eclipses.</h2>
+      <p class="section-sub">Cada semana se abre un eclipse nuevo con su propio color. Lo que no ha ocurrido todavía permanece bloqueado.</p>
+    </div>
+    <div class="weeks" id="weeks"></div>
+  </section>
+
+  <!-- INSCRIPCIÓN -->
+  <section class="section" id="inscripcion">
+    <div class="split split-form">
+      <div class="split-lead">
+        <h2>Inscríbete.</h2>
+        <p class="section-sub">Cuéntanos quién eres y cómo piensas jugar. Usaremos el Discord que indiques para contactar contigo.</p>
+        <p class="form-count" id="form-count" aria-live="polite"></p>
+      </div>
+
+      <div class="form-wrap">
+        <p class="form-closed" id="form-closed" hidden role="status"></p>
+
+        <form id="signup" class="form" novalidate>
+          <div class="field">
+            <label for="f-nick">Nombre en Minecraft Java</label>
+            <input id="f-nick" name="nick" type="text" autocomplete="off" spellcheck="false" maxlength="16" required aria-describedby="h-nick e-nick">
+            <p class="hint" id="h-nick">Entre 3 y 16 caracteres: letras, números o guion bajo.</p>
+            <p class="error" id="e-nick" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="f-discord">Usuario de Discord</label>
+            <input id="f-discord" name="discord" type="text" autocomplete="off" spellcheck="false" maxlength="40" required aria-describedby="e-discord">
+            <p class="error" id="e-discord" role="alert"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="f-age">Edad</label>
+              <select id="f-age" name="age" required aria-describedby="e-age">
+                <option value="">Elige una opción</option>
+                <option>Menos de 14</option>
+                <option>14 a 17</option>
+                <option>18 o más</option>
+              </select>
+              <p class="error" id="e-age" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="f-tz">País o zona horaria</label>
+              <input id="f-tz" name="timezone" type="text" maxlength="40" placeholder="España, UTC+1" required aria-describedby="e-tz">
+              <p class="error" id="e-tz" role="alert"></p>
+            </div>
+          </div>
+
+          <fieldset class="field choices">
+            <legend>Experiencia en hardcore</legend>
+            <label class="choice"><input type="radio" name="experience" value="Primera vez"><span>Sería mi primera vez</span></label>
+            <label class="choice"><input type="radio" name="experience" value="Alguna vez"><span>Lo he jugado alguna vez</span></label>
+            <label class="choice"><input type="radio" name="experience" value="Habitual"><span>Juego hardcore con frecuencia</span></label>
+            <p class="error" id="e-experience" role="alert"></p>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-hours">Horas que podrías jugar por semana</label>
+            <select id="f-hours" name="hours" required aria-describedby="e-hours">
+              <option value="">Elige una opción</option>
+              <option>Menos de 5</option>
+              <option>5 a 10</option>
+              <option>10 a 20</option>
+              <option>Más de 20</option>
+            </select>
+            <p class="error" id="e-hours" role="alert"></p>
+          </div>
+
+          <fieldset class="field choices">
+            <legend>¿Con quién jugarás?</legend>
+            <label class="choice"><input type="radio" name="team" value="Solo"><span>Solo</span></label>
+            <label class="choice"><input type="radio" name="team" value="Tengo equipo"><span>Ya tengo equipo</span></label>
+            <label class="choice"><input type="radio" name="team" value="Busco equipo"><span>Busco equipo</span></label>
+            <p class="error" id="e-team" role="alert"></p>
+          </fieldset>
+
+          <div class="field" id="mates-field" hidden>
+            <label for="f-mates">Nombres de tus compañeros <span class="opt">(opcional)</span></label>
+            <input id="f-mates" name="mates" type="text" maxlength="120" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="f-why">¿Por qué quieres participar?</label>
+            <textarea id="f-why" name="why" rows="4" maxlength="400" required aria-describedby="h-why e-why"></textarea>
+            <p class="hint" id="h-why"><span id="why-count">0</span> / 400</p>
+            <p class="error" id="e-why" role="alert"></p>
+          </div>
+
+          <!-- Campo trampa para bots: las personas no lo ven. -->
+          <div class="trap" aria-hidden="true">
+            <label>No rellenar <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+
+          <div class="field checks">
+            <label class="check"><input type="checkbox" name="rules" required><span>Entiendo que tengo una sola vida y que, si muero, quedo eliminado del evento.</span></label>
+            <p class="error" id="e-rules" role="alert"></p>
+            <label class="check"><input type="checkbox" name="privacy" required><span>Acepto que se guarden estos datos para organizar el evento.</span></label>
+            <p class="error" id="e-privacy" role="alert"></p>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="submit-btn">Enviar solicitud</button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <div class="success" id="success" hidden tabindex="-1">
+          <svg class="success-mark" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="44" class="ring"/>
+            <circle cx="60" cy="60" r="38" class="disc"/>
+          </svg>
+          <h3>Solicitud enviada</h3>
+          <p id="success-text"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-brand">
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <span>ECLIPSE</span>
+  </div>
+  <p>Evento hardcore de Minecraft Java Edition · 2026</p>
+  <p class="legal">Proyecto de fans. No está afiliado a Mojang ni a Microsoft.</p>
+  <a class="back" href="#top">Volver arriba</a>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
