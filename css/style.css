@@ -493,4 +493,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .faq-a { display: block; height: 0; overflow: hidden; grid-template-rows: none; transition: none; }
 .faq-a > div { overflow: visible; }
 .faq-a p { opacity: 1; transform: none; transition: none; }
-.unk { font-family: var(--body); font-weight: 300; font-style: italic; color: var(--dim); font-size: .7em; letter-spacing: 0; }
+.unk { font-family: var(--body); font-weight: 300; font-style: italic; color: var(--dim); font-size: .7em; letter-spacing: 0; padding: 0 .16em 0 .06em; }
+
+/* Cursor propio: se oculta el del sistema (no en campos de texto) */
+@media (hover: hover) and (pointer: fine) {
+  .has-cursor, .has-cursor * { cursor: none !important; }
+  .has-cursor input, .has-cursor textarea, .has-cursor select { cursor: text !important; }
+}

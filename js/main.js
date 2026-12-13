@@ -185,6 +185,7 @@
      ============================================================ */
   if (fine && !reduce) {
     const ring = $('#cursor'), label = $('#cursor-label');
+    document.documentElement.classList.add('has-cursor');
     let x = -100, y = -100, tx = -100, ty = -100, sc = 1, tsc = 1;
     addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; ring.classList.add('on'); }, { passive: true });
     document.addEventListener('pointerleave', () => ring.classList.remove('on'));
