@@ -653,7 +653,7 @@
       text.animate(open
         ? [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }]
         : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }],
-        { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: open ? 'backwards' : 'forwards' });
     }
     const list = $('#faq-list');
     Q.forEach(([q, a], i) => {
