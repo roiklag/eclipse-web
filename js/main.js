@@ -21,6 +21,7 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const start = cfg.startDate ? new Date(cfg.startDate) : null;
   const hasStart = start && !isNaN(start);
+  const YEAR = cfg.year || 2027;
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -267,7 +268,7 @@
       const left = ms > 0 ? ` · faltan ${d > 0 ? d + ' d ' : ''}${h} h` : '';
       el.innerHTML = `Empieza el <b>${fmtDate.format(start)}</b> a las ${fmtTime.format(start)}${left}`;
     } else {
-      el.textContent = 'Fecha de inicio por anunciar.';
+      el.textContent = `Empieza en ${YEAR}. Fecha exacta por anunciar.`;
     }
   }
 
@@ -291,12 +292,19 @@
     };
     track.append(group(), group());
     if (reduce) return;
-    const anim = track.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-50%,0,0)' }], { duration: 42000, iterations: Infinity, easing: 'linear' });
-    let rate = 1;
+    // Bucle por fotogramas: avanza siempre; el scroll le da impulso y frena suave
+    let x = 0, boost = 0, half = 1, last = null;
+    const measure = () => { half = track.scrollWidth / 2 || 1; };
+    measure();
+    addEventListener('resize', measure);
+    if (document.fonts) document.fonts.ready.then(measure);
     onFrame((now, y, v) => {
-      const target = 1 + clamp(Math.abs(v) * 0.5, 0, 7);
-      rate += (target - rate) * 0.08;
-      anim.playbackRate = rate;
+      if (last === null) last = now;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      boost += (Math.min(Math.abs(v), 40) * 5 - boost) * 0.08;
+      x -= (70 + boost) * dt;
+      if (x <= -half) x += half;
+      track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
     });
   })();
 
@@ -496,6 +504,7 @@
   let estadoVisible = false;
   const odoTargets = new Map();
 
+  const UNK = '<span class="unk">?</span>';
   function buildOdo(el, len) {
     el.textContent = '';
     for (let i = 0; i < len; i++) {
@@ -509,8 +518,8 @@
   }
   function setOdo(el, value) {
     odoTargets.set(el, value);
-    if (value == null || !isFinite(value)) { el.textContent = '—'; el.dataset.len = ''; el.removeAttribute('aria-label'); return; }
-    if (!estadoVisible) { el.textContent = '—'; el.dataset.len = ''; return; }
+    if (value == null || !isFinite(value)) { el.innerHTML = UNK; el.dataset.len = ''; el.removeAttribute('aria-label'); return; }
+    if (!estadoVisible) { el.innerHTML = UNK; el.dataset.len = ''; return; }
     const s = String(Math.max(0, Math.round(value)));
     el.setAttribute('role', 'text'); el.setAttribute('aria-label', s);
     const fresh = el.dataset.len !== String(s.length);
@@ -541,7 +550,7 @@
     const live = ev.phase !== 'pre';
     setOdo($('#day-odo'), live ? ev.day : null);
     $('#day-fill').style.strokeDashoffset = String(estadoVisible && live ? 100 - (ev.day / cfg.totalDays) * 100 : 100);
-    if (ev.phase === 'pre') dayCaptionDefault = hasStart ? `Empieza el ${fmtDate.format(start)}.` : 'La fecha de inicio se anunciará pronto.';
+    if (ev.phase === 'pre') dayCaptionDefault = hasStart ? `Empieza el ${fmtDate.format(start)}.` : `Empieza en ${YEAR}.`;
     else if (ev.phase === 'ended') dayCaptionDefault = 'El evento ha terminado.';
     else dayCaptionDefault = `Semana ${ev.week}: <b>${WEEKS[ev.week - 1].name}</b>.`;
     $('#day-caption').innerHTML = dayCaptionDefault;
@@ -617,7 +626,7 @@
      Preguntas frecuentes
      ============================================================ */
   (function faq() {
-    const when = hasStart ? `Empieza el ${fmtDate.format(start)}.` : 'La fecha de inicio se anunciará pronto.';
+    const when = hasStart ? `Empieza el ${fmtDate.format(start)}.` : `Empieza en ${YEAR}.`;
     const Q = [
       ['¿Qué pasa si muero?', 'Quedas eliminado del evento: cada jugador tiene una sola vida y no hay respawn. Las normas completas se publicarán cuando estén cerradas.'],
       ['¿Puedo jugar con amigos?', 'Sí. Se permiten equipos, bases compartidas e intercambio de recursos. Cada participante conserva su propia vida.'],
@@ -627,6 +636,25 @@
       ['¿En qué edición se juega?', 'Minecraft Java Edition.'],
       ['¿Cuándo empieza y cómo me apunto?', `${when} Puedes enviar tu solicitud con el formulario de más abajo.`]
     ];
+    // Abrir/cerrar: la altura y el texto se animan con WAAPI, sin depender de CSS
+    function setFaq(item, open) {
+      const panel = $('.faq-a', item), inner = $('.faq-a > div', item), text = $('p', inner), btn = $('.faq-q', item);
+      const from = panel.getBoundingClientRect().height;
+      panel.getAnimations().forEach(a => a.cancel());
+      text.getAnimations().forEach(a => a.cancel());
+      const to = open ? inner.scrollHeight : 0;
+      item.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (reduce) { panel.style.height = open ? 'auto' : '0px'; return; }
+      panel.style.height = from + 'px';
+      const a = panel.animate([{ height: from + 'px' }, { height: to + 'px' }],
+        { duration: open ? 980 : 680, easing: 'cubic-bezier(.65,0,.35,1)' });
+      a.onfinish = () => { panel.style.height = open ? 'auto' : '0px'; };
+      text.animate(open
+        ? [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }]
+        : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }],
+        { duration: open ? 700 : 260, delay: open ? 220 : 0, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+    }
     const list = $('#faq-list');
     Q.forEach(([q, a], i) => {
       const item = document.createElement('div'); item.className = 'faq-item';
@@ -635,8 +663,8 @@
       const btn = $('.faq-q', item);
       btn.addEventListener('click', () => {
         const open = !item.classList.contains('open');
-        $$('.faq-item.open', list).forEach(o => { o.classList.remove('open'); $('.faq-q', o).setAttribute('aria-expanded', 'false'); });
-        item.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open));
+        $$('.faq-item.open', list).forEach(o => { if (o !== item) setFaq(o, false); });
+        setFaq(item, open);
       });
       list.appendChild(item);
     });

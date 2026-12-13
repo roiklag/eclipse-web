@@ -8,6 +8,9 @@ window.ECLIPSE_CONFIG = {
   // Duración del evento en días.
   totalDays: 35,
 
+  // Año del evento mientras no haya fecha exacta.
+  year: 2027,
+
   // URL de la aplicación web de Google Apps Script que recibe las inscripciones (ver apps-script/README.md).
   // Mientras esté vacío, el formulario se muestra pero no se puede enviar.
   endpoint: "",
