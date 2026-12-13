@@ -201,8 +201,13 @@
       label.textContent = txt; label.classList.toggle('on', !!txt);
       tsc = txt ? 2.1 : hot ? 1.5 : 1;
     });
+    let shown = '';
     onFrame(() => {
       x += (tx - x) * 0.2; y += (ty - y) * 0.2; sc += (tsc - sc) * 0.18;
+      // Solo escribe si se ha movido: sin movimiento no toca el DOM
+      const key = x.toFixed(1) + ',' + y.toFixed(1) + ',' + sc.toFixed(3);
+      if (key === shown) return;
+      shown = key;
       ring.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
       label.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, calc(-50% + 38px))`;
     });

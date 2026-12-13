@@ -226,7 +226,7 @@ h3 { font: 600 1.1rem/1.3 var(--display); }
 
 /* ---------- Ventana de detalle ---------- */
 .dlg { border: 0; padding: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; overflow: visible; }
-.dlg::backdrop { background: rgba(3,3,4,.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; transition: opacity .45s var(--ease-out); }
+.dlg::backdrop { background: rgba(3,3,4,.86); opacity: 0; transition: opacity .45s var(--ease-out); }
 .dlg[open]::backdrop { opacity: 1; }
 .dlg.closing::backdrop { opacity: 0; transition-duration: .25s; }
 @starting-style { .dlg[open]::backdrop { opacity: 0; } }
@@ -499,4 +499,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 @media (hover: hover) and (pointer: fine) {
   .has-cursor, .has-cursor * { cursor: none !important; }
   .has-cursor input, .has-cursor textarea, .has-cursor select { cursor: text !important; }
+  /* Dentro del diálogo (capa superior) el disco no se ve: vuelve el cursor normal */
+  .has-cursor .dlg, .has-cursor .dlg * { cursor: default !important; }
+  .has-cursor .dlg a, .has-cursor .dlg button { cursor: pointer !important; }
 }
