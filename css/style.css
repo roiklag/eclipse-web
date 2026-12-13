@@ -503,3 +503,53 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
   .has-cursor .dlg, .has-cursor .dlg * { cursor: default !important; }
   .has-cursor .dlg a, .has-cursor .dlg button { cursor: pointer !important; }
 }
+
+/* ============================================================
+   Ambiente por semana (capas de fondo de la sección fija)
+   Solo opacidad y transform. Las capas ocultas no se pintan ni animan.
+   ============================================================ */
+.weeks-stick > :not(.wk-amb) { position: relative; z-index: 1; }
+.wk-amb { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.wk-layer { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.2s var(--ease-smooth), visibility 0s 1.2s; }
+.wk-layer.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.wk-layer i, .wk-layer .drips, .wk-layer .rays, .wk-layer .pulse { animation-play-state: paused; }
+.wk-layer.on i, .wk-layer.on .drips, .wk-layer.on .rays, .wk-layer.on .pulse { animation-play-state: running; }
+
+/* 1 · polvo */
+.dust { position: absolute; left: var(--x, 0); top: var(--y, 0); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .18; }
+.wk-layer.l1 .dust { left: auto; top: auto; }
+.l1 i { animation: drift var(--t) ease-in-out var(--dl) infinite alternate; }
+@keyframes drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(14px, -22px, 0); } }
+
+/* 2 · hielo */
+.frost { position: absolute; fill: none; stroke: #bfe6ff; stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; opacity: .42; }
+.frost.fa { width: min(40vw, 380px); height: auto; left: -70px; top: -70px; }
+.frost.fb { width: min(34vw, 320px); height: auto; right: -90px; bottom: -80px; transform: rotate(18deg); opacity: .3; }
+.edge { position: absolute; top: 0; bottom: 0; width: 14vw; }
+.edge.el { left: 0; background: linear-gradient(90deg, rgba(85,185,242,.2), transparent); }
+.edge.er { right: 0; background: linear-gradient(270deg, rgba(85,185,242,.2), transparent); }
+.flake { position: absolute; top: -6%; left: var(--x, 0); width: var(--s); height: var(--s); border-radius: 50%; background: #e6f6ff; box-shadow: 0 0 8px rgba(85,185,242,.8); opacity: .55; }
+.l2 .flake { left: auto; }
+.l2 i.flake { animation: fall var(--t) linear var(--dl) infinite; }
+@keyframes fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(26px, 112svh, 0); } }
+
+/* 3 · vacío */
+.void { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(166,107,232,.22) 100%); }
+.rifts { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #b98cf0; stroke-width: .35; vector-effect: non-scaling-stroke; opacity: .3; filter: drop-shadow(0 0 6px rgba(166,107,232,.7)); }
+.rifts path { stroke-width: 1.2; }
+.mote { position: absolute; left: var(--x, 0); top: var(--y, 0); width: var(--s); height: var(--s); border-radius: 50%; background: #d7b8ff; box-shadow: 0 0 12px #A66BE8; opacity: .6; }
+.l3 i.mote { left: auto; top: auto; }
+.l3 i.mote { animation: drift var(--t) ease-in-out var(--dl) infinite alternate; }
+
+/* 4 · sangre */
+.pulse { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(227,75,88,.34) 100%); animation: pulse 4.5s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: .45; } to { opacity: 1; } }
+.drips { position: absolute; left: 0; top: 0; width: 100%; height: 56px; fill: rgba(227,75,88,.6); }
+
+/* 5 · eclipse final */
+.rays { position: absolute; left: 27%; top: 50%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; background: repeating-conic-gradient(from 0deg, rgba(255,226,122,.09) 0deg 2.5deg, transparent 2.5deg 14deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 42%); mask: radial-gradient(circle, #000 0, transparent 42%); animation: spin 160s linear infinite; will-change: transform; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.gold { position: absolute; left: var(--x, 0); top: var(--y, 0); width: var(--s); height: var(--s); border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 10px #FFE27A; opacity: .5; }
+.l5 i.gold { left: auto; top: auto; animation: drift var(--t) ease-in-out var(--dl) infinite alternate; }
+
+@media (max-width: 900px) { .frost.fb, .edge { display: none; } }

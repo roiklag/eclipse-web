@@ -417,6 +417,32 @@
     }
   })();
 
+  /* Ambiente por semana: capas de fondo (solo opacidad/transform) que cambian con la semana */
+  const AMB = $('#wk-amb');
+  let wkLayers = [];
+  (function buildAmb() {
+    const rr = (a, b) => a + Math.random() * (b - a);
+    const NS = 'http://www.w3.org/2000/svg';
+    const layer = (n, html) => { const d = document.createElement('div'); d.className = 'wk-layer l' + n; d.innerHTML = html; AMB.appendChild(d); wkLayers.push(d); return d; };
+    const dots = (n, cls, xs) => { let h = ''; for (let i = 0; i < n; i++) { const x = xs ? (Math.random() < .5 ? rr(0, 14) : rr(86, 100)) : rr(0, 100); h += `<i class="${cls}" style="left:${x.toFixed(1)}%;top:${rr(0, 100).toFixed(1)}%;--s:${rr(1.5, 3.2).toFixed(1)}px;--t:${rr(7, 16).toFixed(1)}s;--dl:-${rr(0, 14).toFixed(1)}s"></i>`; } return h; };
+    // Semana 1: polvo suelto, blanco y negro
+    layer(1, dots(34, 'dust', false));
+    // Semana 2: hielo. Cristales en las esquinas, escarcha en los bordes y copos cayendo
+    const crystal = () => { let p = ''; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a); const pt = (r, o) => `${(100 + ca * r - sa * o).toFixed(1)} ${(100 + sa * r + ca * o).toFixed(1)}`; p += `M100 100 L${pt(92, 0)}`; [30, 55, 76].forEach(r => { const b = pt(r, 0); p += `M${b} L${pt(r + 13, 15)}M${b} L${pt(r + 13, -15)}`; }); } return `<path d="${p}"/>`; };
+    layer(2, `<div class="edge el"></div><div class="edge er"></div>
+      <svg class="frost fa" viewBox="0 0 200 200">${crystal()}</svg>
+      <svg class="frost fb" viewBox="0 0 200 200">${crystal()}</svg>` + dots(22, 'flake', true));
+    // Semana 3: vacío. Grietas moradas y motas flotando
+    const rift = () => `<path d="M-5 ${rr(20, 40)} Q ${rr(30, 60)} ${rr(40, 60)} ${rr(60, 110)} ${rr(60, 110)} T 105 ${rr(90, 120)}"/><path d="M105 ${rr(90, 120)} Q ${rr(110, 130)} ${rr(120, 150)} 110 105"/>`;
+    layer(3, `<div class="void"></div>
+      <svg class="rifts" viewBox="0 0 100 100" preserveAspectRatio="none">${rift()}${rift()}</svg>` + dots(18, 'mote', true));
+    // Semana 4: sangre. Borde rojo que late y goteo desde arriba
+    let drips = ''; for (let i = 0; i < 22; i++) { const x = i * 4.5 + rr(0, 2), len = rr(8, 34); drips += `M${x.toFixed(1)} 0h.5v${len.toFixed(1)}a.25 .25 0 0 1-.5 0Z`; }
+    layer(4, `<div class="pulse"></div><svg class="drips" viewBox="0 0 100 50" preserveAspectRatio="none"><path d="${drips}"/></svg>`);
+    // Semana 5: eclipse final. Rayos dorados girando detrás del sol y polvo de oro
+    layer(5, `<div class="rays"></div>` + dots(16, 'gold', true));
+  })();
+
   function buildWeeks() {
     const sig = WEEKS.map(w => weekUnlocked(w.n) ? 1 : 0).join('') + (ev.phase === 'live' ? ev.week : '-') + (hasStart ? start.getTime() : '');
     if (sig === wkSig) return; wkSig = sig;
@@ -463,6 +489,7 @@
     WK.stage.dataset.active = String(i);
     WK.stage.style.setProperty('--wc', WEEKS[i].color);
     wkHalos.forEach((h, j) => h.classList.toggle('on', j === i));
+    wkLayers.forEach((l, j) => l.classList.toggle('on', j === i));
     wkPanels.forEach((p, j) => {
       p.classList.toggle('on', j === i);
       p.style.setProperty('--y', j < i ? '-28px' : '28px');
