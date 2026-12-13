@@ -41,7 +41,7 @@
       text: 'Misterio, lo desconocido y anomalías ligadas al End y a fuerzas extrañas.' },
     { n: 4, name: 'Eclipse de sangre', color: '#E34B58', tone: 'Rojo',
       text: 'El mundo se vuelve agresivo y peligroso. La violencia deja de ser la excepción.' },
-    { n: 5, name: 'Eclipse final', color: '#F0E7FF', tone: 'Blanco luminoso con matices violetas',
+    { n: 5, name: 'Eclipse final', color: '#FFE27A', tone: 'Blanco luminoso con matices dorados',
       text: 'La culminación del fenómeno. La dificultad llega a su punto máximo y todas las influencias anteriores convergen antes del desafío final.' }
   ];
 
@@ -232,6 +232,7 @@
     burger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
     document.documentElement.classList.toggle('menu-open', open);
     if (open) header.classList.remove('hide');
+    if (window.__lenis) (open ? window.__lenis.stop() : window.__lenis.start());
   }
   burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
   $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
@@ -345,6 +346,7 @@
     dlgVis.textContent = '';
     const svg = $('svg', card); if (svg) dlgVis.appendChild(svg.cloneNode(true));
     dlg.showModal();
+    if (window.__lenis) window.__lenis.stop();
     if (reduce) return;
     const { dx, dy } = offsetFrom(card);
     dlg.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.4)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: EASE_DRAWER });
@@ -356,7 +358,7 @@
   function closeDlg() {
     if (dlgClosing || !dlg.open) return;
     dlgClosing = true; dlg.classList.add('closing');
-    const done = () => { dlg.close(); dlg.classList.remove('closing'); dlgClosing = false; };
+    const done = () => { dlg.close(); dlg.classList.remove('closing'); dlgClosing = false; if (window.__lenis) window.__lenis.start(); };
     if (reduce || !dlgCard) { done(); return; }
     const { dx, dy } = offsetFrom(dlgCard);
     const a = dlg.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(.5)`, opacity: 0 }], { duration: 280, easing: EASE_OUT, fill: 'forwards' });
@@ -433,7 +435,9 @@
       b.setAttribute('aria-label', `Ir a la semana ${w.n}: ${w.name}`);
       b.addEventListener('click', () => {
         const total = wkH - innerHeight;
-        scrollTo({ top: wkTop + ((i + 0.5) / 5) * total, behavior: reduce ? 'auto' : 'smooth' });
+        const y = wkTop + ((i + 0.5) / 5) * total;
+        if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.4 });
+        else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
       });
       WK.nav.appendChild(b); wkNavBtns.push(b);
     });
@@ -443,6 +447,7 @@
   function setWeek(i) {
     wkActive = i;
     WK.stage.dataset.active = String(i);
+    WK.stage.style.setProperty('--wc', WEEKS[i].color);
     wkHalos.forEach((h, j) => h.classList.toggle('on', j === i));
     wkPanels.forEach((p, j) => {
       p.classList.toggle('on', j === i);
@@ -453,14 +458,25 @@
   }
 
   const ease3 = t => 1 - Math.pow(1 - t, 3);
+  // Distancia de la luna al centro del sol (1 = radio). Más de 2 = sin eclipse; 0 = totalidad.
+  // Cada semana empieza en su tramo; la totalidad solo llega con la semana 5.
+  const KEYS = [[0, 2.2], [0.2, 1.5], [0.4, 0.95], [0.6, 0.5], [0.8, 0.1], [0.9, 0], [1, 0]];
+  const offsetAt = p => {
+    for (let k = 0; k < KEYS.length - 1; k++) {
+      const [p0, v0] = KEYS[k], [p1, v1] = KEYS[k + 1];
+      if (p <= p1) return lerp(v0, v1, ease3((p - p0) / (p1 - p0)));
+    }
+    return 0;
+  };
   onFrame((now, y) => {
     if (y < wkTop - innerHeight || y > wkTop + wkH) return;
     const total = Math.max(1, wkH - innerHeight);
     const p = clamp((y - wkTop) / total, 0, 1);
     const i = Math.min(4, Math.floor(p * 5)), local = p * 5 - i;
     if (i !== wkActive) setWeek(i);
-    const off = p < 0.82 ? lerp(-1.4, 0, ease3(p / 0.82)) : lerp(0, 0.07, (p - 0.82) / 0.18);
-    WK.moon.style.transform = `translate3d(${(off * 100).toFixed(2)}%, 0, 0)`;
+    const d = offsetAt(p);
+    WK.moon.style.transform = `translate3d(${(-d * 100).toFixed(2)}%, 0, 0)`;
+    WK.stage.classList.toggle('total', d < 0.06);
     WK.ring.style.transform = `rotate(${(p * 140).toFixed(2)}deg)`;
     wkNavBtns.forEach((b, j) => { b.lastElementChild.style.transform = `scaleX(${(j < i ? 1 : j === i ? (p >= 1 ? 1 : local) : 0).toFixed(3)})`; });
   });
