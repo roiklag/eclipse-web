@@ -436,11 +436,10 @@
     const rift = () => `<path d="M-5 ${rr(20, 40)} Q ${rr(30, 60)} ${rr(40, 60)} ${rr(60, 110)} ${rr(60, 110)} T 105 ${rr(90, 120)}"/><path d="M105 ${rr(90, 120)} Q ${rr(110, 130)} ${rr(120, 150)} 110 105"/>`;
     layer(3, `<div class="void"></div>
       <svg class="rifts" viewBox="0 0 100 100" preserveAspectRatio="none">${rift()}${rift()}</svg>` + dots(18, 'mote', true));
-    // Semana 4: sangre. Borde rojo que late y goteo desde arriba
-    let drips = ''; for (let i = 0; i < 22; i++) { const x = i * 4.5 + rr(0, 2), len = rr(8, 34); drips += `M${x.toFixed(1)} 0h.5v${len.toFixed(1)}a.25 .25 0 0 1-.5 0Z`; }
-    layer(4, `<div class="pulse"></div><svg class="drips" viewBox="0 0 100 50" preserveAspectRatio="none"><path d="${drips}"/></svg>`);
+    // Semana 4: sangre. Borde rojo que late
+    layer(4, `<div class="pulse"></div>`);
     // Semana 5: eclipse final. Rayos dorados girando detrás del sol y polvo de oro
-    layer(5, `<div class="rays"></div>` + dots(16, 'gold', true));
+    layer(5, dots(16, 'gold', true));
   })();
 
   function buildWeeks() {
@@ -498,17 +497,9 @@
     wkNavBtns.forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('past', j < i); });
   }
 
-  const ease3 = t => 1 - Math.pow(1 - t, 3);
-  // Distancia de la luna al centro del sol (1 = radio). Más de 2 = sin eclipse; 0 = totalidad.
-  // Cada semana empieza en su tramo; la totalidad solo llega con la semana 5.
-  const KEYS = [[0, 2.2], [0.2, 1.5], [0.4, 0.95], [0.6, 0.5], [0.8, 0.1], [0.9, 0], [1, 0]];
-  const offsetAt = p => {
-    for (let k = 0; k < KEYS.length - 1; k++) {
-      const [p0, v0] = KEYS[k], [p1, v1] = KEYS[k + 1];
-      if (p <= p1) return lerp(v0, v1, ease3((p - p0) / (p1 - p0)));
-    }
-    return 0;
-  };
+  // Distancia de la luna al centro del sol (1 = radio). Movimiento lineal con el scroll:
+  // mismos píxeles por cada píxel de scroll. Llega a la totalidad casi al final de la semana 5.
+  const offsetAt = p => Math.max(0, 2.2 * (1 - p / 0.95));
   onFrame((now, y) => {
     if (y < wkTop - innerHeight || y > wkTop + wkH) return;
     const total = Math.max(1, wkH - innerHeight);

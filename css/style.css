@@ -222,7 +222,6 @@ h3 { font: 600 1.1rem/1.3 var(--display); }
   .c-final:hover .moon { transform: translateX(0); }
 }
 @keyframes ping { from { transform: scale(1); opacity: .7; } to { transform: scale(6); opacity: 0; } }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- Ventana de detalle ---------- */
 .dlg { border: 0; padding: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; overflow: visible; }
@@ -512,8 +511,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .wk-amb { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .wk-layer { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.2s var(--ease-smooth), visibility 0s 1.2s; }
 .wk-layer.on { opacity: 1; visibility: visible; transition-delay: 0s; }
-.wk-layer i, .wk-layer .drips, .wk-layer .rays, .wk-layer .pulse { animation-play-state: paused; }
-.wk-layer.on i, .wk-layer.on .drips, .wk-layer.on .rays, .wk-layer.on .pulse { animation-play-state: running; }
+.wk-layer i, .wk-layer .pulse { animation-play-state: paused; }
+.wk-layer.on i, .wk-layer.on .pulse { animation-play-state: running; }
 
 /* 1 · polvo */
 .dust { position: absolute; left: var(--x, 0); top: var(--y, 0); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .18; }
@@ -544,12 +543,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 /* 4 · sangre */
 .pulse { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(227,75,88,.34) 100%); animation: pulse 4.5s ease-in-out infinite alternate; }
 @keyframes pulse { from { opacity: .45; } to { opacity: 1; } }
-.drips { position: absolute; left: 0; top: 0; width: 100%; height: 56px; fill: rgba(227,75,88,.6); }
 
 /* 5 · eclipse final */
-.rays { position: absolute; left: 27%; top: 50%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; background: repeating-conic-gradient(from 0deg, rgba(255,226,122,.09) 0deg 2.5deg, transparent 2.5deg 14deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 42%); mask: radial-gradient(circle, #000 0, transparent 42%); animation: spin 160s linear infinite; will-change: transform; }
-@keyframes spin { to { transform: rotate(360deg); } }
 .gold { position: absolute; left: var(--x, 0); top: var(--y, 0); width: var(--s); height: var(--s); border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 10px #FFE27A; opacity: .5; }
 .l5 i.gold { left: auto; top: auto; animation: drift var(--t) ease-in-out var(--dl) infinite alternate; }
 
 @media (max-width: 900px) { .frost.fb, .edge { display: none; } }
+
+/* Rayos dorados centrados en el sol (dentro del disco). Solo en la semana 5 */
+.wk-rays { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; transition: opacity 1.2s var(--ease-smooth); pointer-events: none; }
+.wk-rays::before { content: ""; position: absolute; left: -75vmax; top: -75vmax; width: 150vmax; height: 150vmax; background: repeating-conic-gradient(from 0deg, rgba(255,226,122,.09) 0deg 2.5deg, transparent 2.5deg 14deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 42%); mask: radial-gradient(circle, #000 0, transparent 42%); animation: spin 160s linear infinite; will-change: transform; }
+.wk-stage[data-active="4"] .wk-rays { opacity: 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
