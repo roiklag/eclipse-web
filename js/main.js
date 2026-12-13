@@ -203,7 +203,7 @@
     onFrame(() => {
       x += (tx - x) * 0.2; y += (ty - y) * 0.2; sc += (tsc - sc) * 0.18;
       ring.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
-      label.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      label.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, calc(-50% + 38px))`;
     });
 
     $$('[data-magnetic]').forEach(b => {
@@ -648,12 +648,12 @@
       if (reduce) { panel.style.height = open ? 'auto' : '0px'; return; }
       panel.style.height = from + 'px';
       const a = panel.animate([{ height: from + 'px' }, { height: to + 'px' }],
-        { duration: open ? 980 : 680, easing: 'cubic-bezier(.65,0,.35,1)' });
+        { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
       a.onfinish = () => { panel.style.height = open ? 'auto' : '0px'; };
       text.animate(open
         ? [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }]
         : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }],
-        { duration: open ? 700 : 260, delay: open ? 220 : 0, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
     }
     const list = $('#faq-list');
     Q.forEach(([q, a], i) => {

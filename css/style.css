@@ -66,11 +66,11 @@ button { cursor: pointer; }
 /* ---------- Cursor y progreso ---------- */
 .cursor, .cursor-label { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .cursor { display: block; position: fixed; left: 0; top: 0; z-index: 95; width: 38px; height: 38px; margin: 0; border: 1.5px solid #fff; border-radius: 50%; pointer-events: none; opacity: 0; mix-blend-mode: difference; transition: opacity .3s, background-color .3s; will-change: transform; }
+  .cursor { display: block; position: fixed; left: 0; top: 0; z-index: 95; width: 24px; height: 24px; margin: 0; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #1b1b20 0, #030304 62%); box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 14px 3px rgba(255,255,255,.28); pointer-events: none; opacity: 0; transition: opacity .3s, box-shadow .5s var(--ease-smooth); will-change: transform; }
   .cursor.on { opacity: 1; }
-  .cursor.big { background: #fff; }
+  .cursor.big { box-shadow: 0 0 0 1px #fff, 0 0 26px 6px rgba(255,255,255,.35); }
   .cursor.text { opacity: 0; }
-  .cursor-label { display: block; position: fixed; left: 0; top: 0; z-index: 96; pointer-events: none; font: 600 .8rem var(--body); color: #060607; opacity: 0; transition: opacity .25s; will-change: transform; white-space: nowrap; }
+  .cursor-label { display: block; position: fixed; left: 0; top: 0; z-index: 96; pointer-events: none; font: 600 .78rem var(--body); color: #060607; background: #fff; padding: 6px 12px; border-radius: 999px; opacity: 0; transition: opacity .25s; will-change: transform; white-space: nowrap; }
   .cursor-label.on { opacity: 1; }
 }
 .progress { position: fixed; left: 0; top: 0; right: 0; height: 2px; z-index: 60; background: #fff; transform-origin: left; transform: scaleX(0); pointer-events: none; }
