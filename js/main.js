@@ -805,6 +805,20 @@
     observeReveals();
   });
 
+  // three.js: se carga solo al acercarse la sección de estado
+  (function mountField3D() {
+    const host = $('#field3d');
+    if (!host || reduce) return;
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      import('./three-field.js')
+        .then(m => m.mountField(host))
+        .catch(() => { host.remove(); });
+    }, { rootMargin: '400px' });
+    io.observe(host);
+  })();
+
   setInterval(() => {
     if (document.hidden) return;
     ev = computeState();

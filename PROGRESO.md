@@ -11,8 +11,8 @@ Rama `main` = web publicada (no tocar hasta aprobar el diseño).
 - Semanas: sección fija con disco que cambia de fase según el scroll; semanas futuras bloqueadas.
 
 ## Pendiente (80%)
-- [ ] Estado: odómetros, anillo del día, puntos que crecen con el cursor (revisar en capturas).
-- [ ] FAQ con acordeón (revisar).
+- [x] Estado: odómetros, anillo del día, puntos que crecen con el cursor, campo 3D (three.js local).
+- [x] FAQ con acordeón.
 - [ ] Formulario por pasos: validación por paso, ficha en directo, éxito animado (probar envío demo y errores).
 - [ ] Pie: palabra que se ilumina bajo el cursor (revisar).
 - [ ] Pulir: cursor sobre texto, tamaño del texto de las tarjetas en móvil, contraste.
